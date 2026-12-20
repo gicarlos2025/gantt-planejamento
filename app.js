@@ -1,8 +1,10 @@
 /* ===== Configuração (veja o README) ===== */
-const CLIENT_ID = 'COLE_SEU_CLIENT_ID.apps.googleusercontent.com';
-const API_KEY = '';  // opcional: habilita o seletor de arquivos do Drive (Picker)
+const CLIENT_ID = '632265557955-85g85aqpfgrsnf48hu04cn6tnp0s8uai.apps.googleusercontent.com';
+const API_KEY = '';  // opcional: habilita o seletor de arquivos do Drive (Picker))
 const APP_ID = '';   // opcional: número do projeto no Google Cloud (para o Picker)
-const SCOPE = 'https://www.googleapis.com/auth/drive.file openid profile email';
+const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+const SCOPE = DRIVE_SCOPE + ' openid profile email';
+const DRIVE_PERMISSION_ERROR = 'Permissão do Google Drive não concedida. Entre novamente e autorize o acesso.';
 
 /* ===== Utilidades ===== */
 const $ = s => document.querySelector(s);
@@ -14,7 +16,7 @@ const n0 = new Date(), hoje = Date.UTC(n0.getFullYear(), n0.getMonth(), n0.getDa
 const seg = n => n - ((new Date(n * 864e5).getUTCDay() + 6) % 7);  // segunda-feira da semana
 const COR = /^#[0-9a-f]{6}$/i, DATA = /^\d{4}-\d\d-\d\d$/;
 
-let proj, fileId = null, token = null, tc, pend, tm, dw = 28, m0 = 0;
+let proj, fileId = null, token = null, tc, pend, tm, dw = 28, m0 = 0, precisaConsentimento = false;
 
 /* ===== Modelo ===== */
 function exemplo() {
@@ -191,8 +193,19 @@ function dirty() {
 /* ===== Login Google e Drive ===== */
 function auth() {
   return new Promise((ok, no) => {
-    pend = { ok: r => r.error ? no(r) : (token = r.access_token, ok()), no };
-    tc.requestAccessToken({ prompt: '' });
+    pend = { ok: r => {
+      if (r.error) return no(r);
+      if (!google.accounts.oauth2.hasGrantedAllScopes(r, DRIVE_SCOPE)) {
+        precisaConsentimento = true;
+        token = null;
+        $('#login').textContent = 'Entrar com Google';
+        return no(new Error(DRIVE_PERMISSION_ERROR));
+      }
+      precisaConsentimento = false;
+      token = r.access_token;
+      ok();
+    }, no };
+    tc.requestAccessToken({ prompt: precisaConsentimento ? 'consent' : '' });
   });
 }
 async function api(url, opt = {}, retry = true) {
@@ -216,7 +229,7 @@ async function login() {
     st('Conectado.');
     const last = ls('gantt-file');
     if (last) await abrir(last, true);
-  } catch (e) { token = null; st('Não foi possível entrar com o Google.'); }
+  } catch (e) { token = null; console.error(e); st(e.message === DRIVE_PERMISSION_ERROR ? e.message : 'Não foi possível entrar com o Google.'); }
 }
 async function salvar() {
   clearTimeout(tm);
@@ -233,7 +246,7 @@ async function salvar() {
     fileId = (await r.json()).id;
     ls('gantt-file', fileId);
     st('Salvo no Drive às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }));
-  } catch (e) { console.error(e); st('Erro ao salvar no Drive. Tente de novo.'); }
+  } catch (e) { console.error(e); st(e.message === DRIVE_PERMISSION_ERROR ? e.message : 'Erro ao salvar no Drive. Tente de novo.'); }
 }
 async function lista() {
   if (!token) await login();

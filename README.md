@@ -26,6 +26,7 @@ Sistema em HTML, CSS e JavaScript puros (sem build e sem backend). Cada pessoa e
 5. Copie o ID do cliente para `CLIENT_ID` no início do `app.js`.
 
 O sistema pede só o escopo `drive.file`: ele enxerga apenas os arquivos que ele mesmo criou ou que a pessoa escolheu abrir.
+Se o Google não conceder essa permissão, o aplicativo pedirá que você entre novamente e autorize o acesso ao Drive.
 
 ## Testar no seu computador
 
