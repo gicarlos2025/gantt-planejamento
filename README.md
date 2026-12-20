@@ -1,0 +1,53 @@
+# Gantt: planejamento de projetos
+
+Sistema em HTML, CSS e JavaScript puros (sem build e sem backend). Cada pessoa entra com a própria conta Google e os projetos ficam salvos no Google Drive dela.
+
+## Arquivos
+
+- `index.html`: estrutura da página
+- `style.css`: visual (claro e escuro automático)
+- `app.js`: tabela, gráfico, login Google e Drive
+
+## Como usar
+
+- A tabela funciona como uma planilha: edite tarefa, responsável, início, fim, dias, % feito, dependência e cor.
+- **Depende** recebe o número da linha do predecessor. A tarefa é empurrada para depois do fim dele.
+- Arraste uma barra para mover e puxe a borda direita para mudar a duração.
+- **Dias, Semanas, Meses** muda a escala. **Recolher colunas** ajuda em telas pequenas.
+- Com login, as alterações vão para o Drive sozinhas 1,5 s depois de editar. Sem login, ficam só neste navegador.
+
+## Configurar o Google (uma vez)
+
+1. Em https://console.cloud.google.com crie um projeto.
+2. **APIs e serviços > Biblioteca:** ative a **Google Drive API**.
+3. **Tela de permissão OAuth:** preencha nome e e-mail. Enquanto estiver em modo "Teste", só os e-mails que você adicionar como usuários de teste conseguem entrar. Para liberar a todos, publique o app.
+4. **Credenciais > Criar credenciais > ID do cliente OAuth > Aplicativo da Web.**
+   Em **Origens JavaScript autorizadas** coloque o endereço do seu site (ex.: `https://gantt.seudominio.com`) e, para testar, `http://localhost:8080`.
+5. Copie o ID do cliente para `CLIENT_ID` no início do `app.js`.
+
+O sistema pede só o escopo `drive.file`: ele enxerga apenas os arquivos que ele mesmo criou ou que a pessoa escolheu abrir.
+
+## Testar no seu computador
+
+```
+cd gantt
+python3 -m http.server 8080
+```
+
+Abra http://localhost:8080.
+
+## Colocar na internet
+
+Basta servir os três arquivos por **HTTPS** (o login do Google exige). Serve Netlify, Vercel, GitHub Pages, Cloudflare Pages ou um Nginx comum. Lembre de cadastrar o endereço final nas origens autorizadas.
+
+## Compartilhar projetos entre usuários (opcional)
+
+1. No Google Cloud, ative também a **Google Picker API** e crie uma **chave de API** restrita ao seu domínio.
+2. Preencha `API_KEY` e `APP_ID` (número do projeto) no `app.js`.
+3. No Drive, compartilhe o arquivo `.gantt.json` com a pessoa (como editora). Ela usa **Abrir do Drive > Escolher outro arquivo do Drive** para abrir.
+
+## Limites desta versão
+
+- Não há edição simultânea em tempo real: vale o último salvamento. Se duas pessoas editarem ao mesmo tempo, uma pode sobrescrever a outra.
+- A sessão do Google dura cerca de 1 hora; o sistema pede nova autorização sozinho quando expira.
+- A dependência é do tipo fim-início, com um predecessor por tarefa.

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gantt: planejamento de projetos</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <input id="nome" aria-label="Nome do projeto" placeholder="Nome do projeto">
+  <button id="novo">Novo</button>
+  <button id="abrir">Abrir do Drive</button>
+  <button id="salvar">Salvar</button>
+  <button id="add" class="pri">+ Tarefa</button>
+  <select id="zoom" aria-label="Escala de tempo">
+    <option value="28">Dias</option>
+    <option value="12">Semanas</option>
+    <option value="6">Meses</option>
+  </select>
+  <button id="cmp">Recolher colunas</button>
+  <span id="st" role="status"></span>
+  <span class="sp"></span>
+  <button id="login">Entrar com Google</button>
+</header>
+
+<main class="wrap">
+  <div class="tbl">
+    <div class="r lh">
+      <b></b><span class="nm">Tarefa</span><span class="x w84">Responsável</span>
+      <span class="x w124">Início</span><span class="x w124">Fim</span>
+      <span class="x w50">Dias</span><span class="w54">% feito</span>
+      <span class="x w50">Depende</span><span class="x wc">Cor</span><span class="x ac"></span>
+    </div>
+    <div id="rows"></div>
+  </div>
+  <div class="tl" id="tl"></div>
+</main>
+
+<dialog id="dlg">
+  <h3>Abrir projeto</h3>
+  <ul id="lst"></ul>
+  <button id="pick" hidden>Escolher outro arquivo do Drive</button>
+  <form method="dialog"><button>Fechar</button></form>
+</dialog>
+
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="https://apis.google.com/js/api.js" async defer></script>
+<script src="app.js"></script>
+</body>
+</html>
