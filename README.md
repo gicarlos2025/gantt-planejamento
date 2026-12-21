@@ -7,14 +7,16 @@ Sistema em HTML, CSS e JavaScript puros (sem build e sem backend). Cada pessoa e
 - `index.html`: estrutura da página
 - `style.css`: visual (claro e escuro automático)
 - `app.js`: tabela, gráfico, login Google e Drive
+- `grafgantt.jpg`: imagem de fundo da tela de login
 
 ## Como usar
 
+- Entre com sua conta Google para acessar o aplicativo. Ao sair, a tela de login é exibida novamente.
 - A tabela funciona como uma planilha: edite tarefa, responsável, início, fim, dias, % feito, dependência e cor.
 - **Depende** recebe o número da linha do predecessor. A tarefa é empurrada para depois do fim dele.
 - Arraste uma barra para mover e puxe a borda direita para mudar a duração.
 - **Dias, Semanas, Meses** muda a escala. **Recolher colunas** ajuda em telas pequenas.
-- Com login, as alterações vão para o Drive sozinhas 1,5 s depois de editar. Sem login, ficam só neste navegador.
+- As alterações são guardadas neste navegador e enviadas ao Drive 1,5 s depois de editar. Se o envio falhar, os dados locais permanecem no navegador.
 
 ## Configurar o Google (uma vez)
 
@@ -39,7 +41,7 @@ Abra http://localhost:8080.
 
 ## Colocar na internet
 
-Basta servir os três arquivos por **HTTPS** (o login do Google exige). Serve Netlify, Vercel, GitHub Pages, Cloudflare Pages ou um Nginx comum. Lembre de cadastrar o endereço final nas origens autorizadas.
+Basta servir os arquivos do projeto, incluindo a imagem, por **HTTPS** (o login do Google exige). Serve Netlify, Vercel, GitHub Pages, Cloudflare Pages ou um Nginx comum. Lembre de cadastrar o endereço final nas origens autorizadas.
 
 ## Compartilhar projetos entre usuários (opcional)
 
@@ -50,5 +52,6 @@ Basta servir os três arquivos por **HTTPS** (o login do Google exige). Serve Ne
 ## Limites desta versão
 
 - Não há edição simultânea em tempo real: vale o último salvamento. Se duas pessoas editarem ao mesmo tempo, uma pode sobrescrever a outra.
+- A tela de login não protege dados armazenados neste navegador contra outras pessoas com acesso ao dispositivo.
 - A sessão do Google dura cerca de 1 hora; o sistema pede nova autorização sozinho quando expira.
 - A dependência é do tipo fim-início, com um predecessor por tarefa.

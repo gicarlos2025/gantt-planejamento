@@ -172,6 +172,7 @@ $('#novo').onclick = () => { if (!confirm('Começar um projeto novo? O atual con
 $('#salvar').onclick = salvar;
 $('#abrir').onclick = lista;
 $('#login').onclick = login;
+$('#entrar').onclick = login;
 $('#lst').onclick = e => { const id = e.target.dataset.id; if (id) { $('#dlg').close(); abrir(id); } };
 $('#pick').hidden = !API_KEY;
 $('#pick').onclick = () => gapi.load('picker', () => {
@@ -182,7 +183,12 @@ $('#pick').onclick = () => gapi.load('picker', () => {
 });
 
 /* ===== Salvamento ===== */
-const st = m => { $('#st').textContent = m; };
+const st = m => { $('#st').textContent = m; $('#login-status').textContent = m; };
+function mostrarApp(autenticado) {
+  $('#tela-login').hidden = autenticado;
+  $('#app').hidden = !autenticado;
+  $(autenticado ? '#nome' : '#entrar').focus();
+}
 function dirty() {
   ls('gantt-local', JSON.stringify(proj));
   st(token ? 'Alterações não salvas…' : 'Salvo neste navegador');
@@ -199,6 +205,7 @@ function auth() {
         precisaConsentimento = true;
         token = null;
         $('#login').textContent = 'Entrar com Google';
+        mostrarApp(false);
         return no(new Error(DRIVE_PERMISSION_ERROR));
       }
       precisaConsentimento = false;
@@ -217,11 +224,15 @@ async function api(url, opt = {}, retry = true) {
 async function login() {
   if (token) {
     google.accounts.oauth2.revoke(token, () => {});
+    clearTimeout(tm);
     token = null; fileId = null; $('#login').textContent = 'Entrar com Google'; st('Você saiu. Os dados continuam neste navegador.');
+    mostrarApp(false);
     return;
   }
-  if (CLIENT_ID.startsWith('COLE_') || !window.google) { alert('Configure o CLIENT_ID em app.js (veja o README) e confira sua conexão.'); return; }
+  if (CLIENT_ID.startsWith('COLE_') || !window.google?.accounts?.oauth2) { st('Configure o CLIENT_ID em app.js e confira sua conexão com o Google.'); return; }
   tc = tc || google.accounts.oauth2.initTokenClient({ client_id: CLIENT_ID, scope: SCOPE, callback: r => pend.ok(r), error_callback: e => pend.no(e) });
+  $('#entrar').disabled = true;
+  st('Conectando com o Google…');
   try {
     await auth();
     const u = await (await api('https://www.googleapis.com/oauth2/v3/userinfo')).json();
@@ -229,7 +240,14 @@ async function login() {
     st('Conectado.');
     const last = ls('gantt-file');
     if (last) await abrir(last, true);
-  } catch (e) { token = null; console.error(e); st(e.message === DRIVE_PERMISSION_ERROR ? e.message : 'Não foi possível entrar com o Google.'); }
+    mostrarApp(true);
+  } catch (e) {
+    token = null; console.error(e);
+    st(e.message === DRIVE_PERMISSION_ERROR ? e.message : 'Não foi possível entrar com o Google. Tente novamente.');
+  } finally {
+    $('#entrar').disabled = false;
+    if (!$('#tela-login').hidden) $('#entrar').focus();
+  }
 }
 async function salvar() {
   clearTimeout(tm);
@@ -274,4 +292,4 @@ async function abrir(id, quieto) {
 proj = carregarLocal();
 sched();
 renderAll();
-st('Salvo neste navegador');
+st('');
